@@ -88,6 +88,36 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
+  it('calls onHide at once when the pointer moves to a point without a target', () => {
+    const onShow = vi.fn<ShowHandler>()
+    const onHide = vi.fn<VoidFunction>()
+    let hasTarget = true
+    const plugin = createDropIndicatorPlugin({
+      onShow,
+      onHide,
+      onDrag: () => hasTarget,
+    })
+    const { view, destroy } = createTestView({ plugins: [plugin] })
+
+    const dragOver = (clientY: number) => {
+      return view.dom.dispatchEvent(
+        new DragEvent('dragover', { clientX: dragPoint.x, clientY }),
+      )
+    }
+
+    dragOver(4)
+    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(onHide).not.toHaveBeenCalled()
+
+    hasTarget = false
+    dragOver(60)
+    dragOver(60)
+    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(onHide).toHaveBeenCalledTimes(1)
+
+    destroy()
+  })
+
   it('delays and triggers onHide after dragleave', () => {
     vi.useFakeTimers()
     const onHide = vi.fn<VoidFunction>()
