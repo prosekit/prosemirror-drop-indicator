@@ -89,7 +89,6 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
-<<<<<<< HEAD
   it('drops into the view that received the drop when two views share the plugin', () => {
     const plugin = createDropIndicatorPlugin({})
     const first = createTestView({
@@ -122,7 +121,7 @@ describe('createDropIndicatorPlugin', () => {
 
     first.destroy()
     second.destroy()
-=======
+
   it('calls onHide at once when the pointer moves to a point without a target', () => {
     const onShow = vi.fn<ShowHandler>()
     const onHide = vi.fn<VoidFunction>()
@@ -151,7 +150,6 @@ describe('createDropIndicatorPlugin', () => {
     expect(onHide).toHaveBeenCalledTimes(1)
 
     destroy()
->>>>>>> origin/master
   })
 
   it('delays and triggers onHide after dragleave', () => {
