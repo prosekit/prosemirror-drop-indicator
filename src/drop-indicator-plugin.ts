@@ -159,7 +159,7 @@ function createDropIndicatorView(
     const target = getTarget([clientX, clientY], event)
 
     if (!target) {
-      scheduleHide()
+      options.onHide?.()
       return
     } else {
       const [pos, [x1, y1, x2, y2]] = target
