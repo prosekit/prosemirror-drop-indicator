@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.6](https://github.com/prosekit/prosemirror-drop-indicator/compare/v0.1.5...v0.1.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* do not share drop target state between views ([#31](https://github.com/prosekit/prosemirror-drop-indicator/issues/31)) ([101a6d7](https://github.com/prosekit/prosemirror-drop-indicator/commit/101a6d70515ae4b7068d96af217475defd01e192))
+* hide the indicator at once when there is no target ([#32](https://github.com/prosekit/prosemirror-drop-indicator/issues/32)) ([ef81aa3](https://github.com/prosekit/prosemirror-drop-indicator/commit/ef81aa3269c25da355de1ef187b1c84bca674c1f))
+* update the drop target after any layout change ([#35](https://github.com/prosekit/prosemirror-drop-indicator/issues/35)) ([59645fb](https://github.com/prosekit/prosemirror-drop-indicator/commit/59645fbd2f93c68ae62f83f59049f9301c24a990))
+
 ## [0.1.5](https://github.com/prosekit/prosemirror-drop-indicator/compare/v0.1.4...v0.1.5) (2026-12-23)
 
 
