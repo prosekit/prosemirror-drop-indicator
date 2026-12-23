@@ -128,8 +128,9 @@ function createDropIndicatorView(
   const controller = new AbortController()
   const { signal } = controller
   let hideId: ReturnType<typeof setTimeout> | undefined
-  let frameId: number | undefined
-  let lastEvent: DragEvent | undefined
+  let prevX: number | undefined
+  let prevY: number | undefined
+  let scrolled: boolean = false
   let hasDragOverEvent: boolean = false
 
   const scheduleHide = () => {
@@ -140,13 +141,22 @@ function createDropIndicatorView(
     hasDragOverEvent = false
     hideId = setTimeout(() => {
       if (hasDragOverEvent) return
-      lastEvent = undefined
       options.onHide?.()
     }, 30)
   }
 
-  const update = (event: DragEvent): void => {
-    const target = getTarget([event.clientX, event.clientY], event)
+  const handleDragOver = (event: DragEvent): void => {
+    hasDragOverEvent = true
+
+    const { clientX, clientY } = event
+    if (!scrolled && prevX === clientX && prevY === clientY) {
+      return
+    }
+    scrolled = false
+    prevX = clientX
+    prevY = clientY
+
+    const target = getTarget([clientX, clientY], event)
 
     if (!target) {
       scheduleHide()
@@ -158,27 +168,8 @@ function createDropIndicatorView(
     }
   }
 
-  const handleDragOver = (event: DragEvent): void => {
-    hasDragOverEvent = true
-
-    const moved =
-      lastEvent?.clientX !== event.clientX ||
-      lastEvent?.clientY !== event.clientY
-    lastEvent = event
-    if (moved) {
-      update(event)
-    }
-  }
-
   const handleScroll = (): void => {
-    if (!lastEvent || frameId) return
-
-    frameId = requestAnimationFrame(() => {
-      frameId = undefined
-      if (lastEvent) {
-        update(lastEvent)
-      }
-    })
+    scrolled = true
   }
 
   dom.addEventListener('dragover', handleDragOver, { signal })
@@ -193,9 +184,6 @@ function createDropIndicatorView(
 
   const destroy = () => {
     controller.abort()
-    if (frameId) {
-      cancelAnimationFrame(frameId)
-    }
   }
 
   return { destroy }

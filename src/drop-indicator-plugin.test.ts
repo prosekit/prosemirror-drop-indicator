@@ -56,41 +56,35 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
-  it('updates the line when the page scrolls during a drag', async () => {
+  it('updates the line on the next dragover after a scroll', () => {
     const onShow = vi.fn<ShowHandler>()
     const plugin = createDropIndicatorPlugin({ onShow })
     const { view, destroy } = createTestView({ plugins: [plugin] })
 
-    view.dom.dispatchEvent(
-      new DragEvent('dragover', {
-        clientX: dragPoint.x,
-        clientY: dragPoint.y,
-      }),
-    )
+    const dragOver = () => {
+      return view.dom.dispatchEvent(
+        new DragEvent('dragover', {
+          clientX: dragPoint.x,
+          clientY: dragPoint.y,
+        }),
+      )
+    }
+
+    dragOver()
     expect(onShow).toHaveBeenCalledTimes(1)
 
     view.dom.style.marginTop = '2px'
     document.dispatchEvent(new Event('scroll'))
-    document.dispatchEvent(new Event('scroll'))
-    await new Promise(requestAnimationFrame)
+    dragOver()
 
     expect(onShow).toHaveBeenCalledTimes(2)
     const [, [{ line }]] = onShow.mock.calls
     expect(line.p1).toMatchObject({ x: 0, y: 2 })
     expect(line.p2).toMatchObject({ x: 320, y: 2 })
 
-    destroy()
-  })
+    dragOver()
+    expect(onShow).toHaveBeenCalledTimes(2)
 
-  it('ignores scrolling when no drag is in progress', async () => {
-    const onShow = vi.fn<ShowHandler>()
-    const plugin = createDropIndicatorPlugin({ onShow })
-    const { destroy } = createTestView({ plugins: [plugin] })
-
-    document.dispatchEvent(new Event('scroll'))
-    await new Promise(requestAnimationFrame)
-
-    expect(onShow).not.toHaveBeenCalled()
     destroy()
   })
 
