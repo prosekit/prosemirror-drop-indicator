@@ -87,6 +87,31 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
+  it('does not call onShow again when the document changes but the line stays', () => {
+    const onShow = vi.fn<ShowHandler>()
+    const plugin = createDropIndicatorPlugin({ onShow })
+    const { view, destroy } = createTestView({ plugins: [plugin] })
+
+    const dragOver = () => {
+      return view.dom.dispatchEvent(
+        new DragEvent('dragover', {
+          clientX: dragPoint.x,
+          clientY: dragPoint.y,
+        }),
+      )
+    }
+
+    dragOver()
+    expect(onShow).toHaveBeenCalledTimes(1)
+
+    const end = view.state.doc.content.size - 1
+    view.dispatch(view.state.tr.insertText('x', end))
+    dragOver()
+    expect(onShow).toHaveBeenCalledTimes(1)
+
+    destroy()
+  })
+
   it('updates the position on the next dragover after a scroll inside a shadow root', () => {
     const onShow = vi.fn<ShowHandler>()
     const plugin = createDropIndicatorPlugin({ onShow })
