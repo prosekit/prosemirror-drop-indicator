@@ -184,6 +184,7 @@ function createDropIndicatorView(
 
   const destroy = () => {
     controller.abort()
+    clearTimeout(hideId)
   }
 
   return { destroy }
