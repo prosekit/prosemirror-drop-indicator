@@ -45,8 +45,6 @@ function getTargetsByView(view: EditorView): DropTarget[] {
 }
 
 /**
- * Returns the same object for the same target until the layout changes.
- *
  * @internal
  */
 export type GetTarget = (
@@ -55,6 +53,9 @@ export type GetTarget = (
 ) => DropTarget | undefined
 
 /**
+ * Targets are cached: while the layout is unchanged, the returned function
+ * gives the same object for the same target.
+ *
  * @internal
  */
 export function buildGetTarget(
