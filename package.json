@@ -2,7 +2,7 @@
   "name": "prosemirror-drop-indicator",
   "type": "module",
   "version": "0.1.4",
-  "packageManager": "pnpm@11.5.2",
+  "packageManager": "pnpm@11.29.1",
   "description": "A ProseMirror plugin for drop indicator",
   "author": "ocavue <ocavue@gmail.com>",
   "license": "MIT",
@@ -46,10 +46,10 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@ocavue/utils": "^1.6.0",
-    "prosemirror-model": "^1.25.7",
+    "@ocavue/utils": "^1.14.0",
+    "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.41.8"
+    "prosemirror-view": "^1.44.4"
   },
   "devDependencies": {
     "@ocavue/eslint-config": "^4.27.1",
@@ -58,8 +58,8 @@
     "@vitest/browser-playwright": "^5.1.2",
     "eslint": "^10.17.0",
     "playwright": "^1.66.1",
-    "prettier": "^3.8.3",
-    "tsdown": "^0.22.14",
+    "prettier": "^3.10.3",
+    "tsdown": "^0.23.11",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
