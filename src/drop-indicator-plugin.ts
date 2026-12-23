@@ -41,16 +41,18 @@ export interface DropIndicatorPluginOptions {
 export function createDropIndicatorPlugin(
   options: DropIndicatorPluginOptions,
 ): Plugin {
-  let getTarget: GetTarget | undefined
+  const getTargetByView = new WeakMap<EditorView, GetTarget>()
 
   return new Plugin({
     key: new PluginKey('prosemirror-drop-indicator'),
     view: (view) => {
-      getTarget = buildGetTarget(view, options.onDrag)
+      const getTarget = buildGetTarget(view, options.onDrag)
+      getTargetByView.set(view, getTarget)
       return createDropIndicatorView(view, getTarget, options)
     },
     props: {
       handleDrop(view, event, slice, move): boolean {
+        const getTarget = getTargetByView.get(view)
         if (!getTarget) return false
 
         const target = getTarget([event.clientX, event.clientY], event)

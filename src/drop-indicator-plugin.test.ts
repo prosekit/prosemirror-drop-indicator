@@ -1,7 +1,8 @@
+import { Fragment, Slice } from 'prosemirror-model'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDropIndicatorPlugin } from './drop-indicator-plugin'
-import { createTestView } from './test-helpers'
+import { createTestView, testSchema } from './test-helpers'
 import type { ShowHandler } from './types'
 
 const dragPoint = { x: 24, y: 4 }
@@ -145,6 +146,40 @@ describe('createDropIndicatorPlugin', () => {
 
     destroy()
     host.remove()
+  })
+
+  it('drops into the view that received the drop when two views share the plugin', () => {
+    const plugin = createDropIndicatorPlugin({})
+    const first = createTestView({
+      plugins: [plugin],
+      paragraphTexts: ['one', 'two', 'three'],
+    })
+    const second = createTestView({
+      plugins: [plugin],
+      paragraphTexts: ['other'],
+    })
+    second.view.dom.parentElement!.style.top = '500px'
+
+    const paragraph = testSchema.node('paragraph', null, [
+      testSchema.text('new'),
+    ])
+    const slice = new Slice(Fragment.from(paragraph), 0, 0)
+    const drop = new DragEvent('drop', {
+      clientX: 10,
+      clientY: 110,
+      cancelable: true,
+    })
+    const handled = first.view.someProp('handleDrop', (handleDrop) => {
+      return handleDrop(first.view, drop, slice, false)
+    })
+
+    expect(handled).toBe(true)
+    const doc = first.view.state.doc
+    expect(doc.textBetween(0, doc.content.size, '|')).toBe('one|two|three|new')
+    expect(second.view.state.doc.textContent).toBe('other')
+
+    first.destroy()
+    second.destroy()
   })
 
   it('calls onHide at once when the pointer moves to a point without a target', () => {
