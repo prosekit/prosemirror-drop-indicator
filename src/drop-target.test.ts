@@ -8,11 +8,13 @@ import type { DragEventHandler } from './types'
 const point: readonly [number, number] = [16, 16]
 
 describe('buildGetTarget', () => {
-  it('memoizes the target for identical points', () => {
-    const { view, destroy } = createTestView()
-    const onDrag = vi.fn<DragEventHandler>()
-    onDrag.mockReturnValue(true)
-    const getTarget = buildGetTarget(view, onDrag)
+  it('returns the target under the point after the editor scrolls', () => {
+    const { view, destroy } = createTestView({
+      paragraphTexts: ['one', 'two', 'three', 'four'],
+    })
+    view.dom.style.height = '48px'
+    view.dom.style.overflow = 'auto'
+    const getTarget = buildGetTarget(view)
     const event = new DragEvent('dragover', {
       clientX: point[0],
       clientY: point[1],
@@ -20,11 +22,13 @@ describe('buildGetTarget', () => {
 
     const target1 = getTarget(point, event)
     expect(target1).toBeDefined()
-    expect(onDrag).toHaveBeenCalledTimes(1)
+
+    view.dom.scrollTop = 80
+    expect(view.dom.scrollTop).toBe(80)
 
     const target2 = getTarget(point, event)
-    expect(target2).toEqual(target1)
-    expect(onDrag).toHaveBeenCalledTimes(1)
+    expect(target2).toBeDefined()
+    expect(target2![0]).toBeGreaterThan(target1![0])
 
     destroy()
   })

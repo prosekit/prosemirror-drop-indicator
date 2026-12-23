@@ -125,9 +125,11 @@ function createDropIndicatorView(
   options: DropIndicatorPluginOptions,
 ): PluginView {
   const dom = view.dom
+  const controller = new AbortController()
+  const { signal } = controller
   let hideId: ReturnType<typeof setTimeout> | undefined
-  let prevX: number | undefined
-  let prevY: number | undefined
+  let frameId: number | undefined
+  let lastEvent: DragEvent | undefined
   let hasDragOverEvent: boolean = false
 
   const scheduleHide = () => {
@@ -138,21 +140,13 @@ function createDropIndicatorView(
     hasDragOverEvent = false
     hideId = setTimeout(() => {
       if (hasDragOverEvent) return
+      lastEvent = undefined
       options.onHide?.()
     }, 30)
   }
 
-  const handleDragOver = (event: DragEvent): void => {
-    hasDragOverEvent = true
-
-    const { clientX, clientY } = event
-    if (prevX === clientX && prevY === clientY) {
-      return
-    }
-    prevX = clientX
-    prevY = clientY
-
-    const target = getTarget([clientX, clientY], event)
+  const update = (event: DragEvent): void => {
+    const target = getTarget([event.clientX, event.clientY], event)
 
     if (!target) {
       scheduleHide()
@@ -164,16 +158,44 @@ function createDropIndicatorView(
     }
   }
 
-  dom.addEventListener('dragover', handleDragOver)
-  dom.addEventListener('dragend', scheduleHide)
-  dom.addEventListener('drop', scheduleHide)
-  dom.addEventListener('dragleave', scheduleHide)
+  const handleDragOver = (event: DragEvent): void => {
+    hasDragOverEvent = true
+
+    const moved =
+      lastEvent?.clientX !== event.clientX ||
+      lastEvent?.clientY !== event.clientY
+    lastEvent = event
+    if (moved) {
+      update(event)
+    }
+  }
+
+  const handleScroll = (): void => {
+    if (!lastEvent || frameId) return
+
+    frameId = requestAnimationFrame(() => {
+      frameId = undefined
+      if (lastEvent) {
+        update(lastEvent)
+      }
+    })
+  }
+
+  dom.addEventListener('dragover', handleDragOver, { signal })
+  dom.addEventListener('dragend', scheduleHide, { signal })
+  dom.addEventListener('drop', scheduleHide, { signal })
+  dom.addEventListener('dragleave', scheduleHide, { signal })
+  dom.ownerDocument.addEventListener('scroll', handleScroll, {
+    capture: true,
+    passive: true,
+    signal,
+  })
 
   const destroy = () => {
-    dom.removeEventListener('dragover', handleDragOver)
-    dom.removeEventListener('dragend', scheduleHide)
-    dom.removeEventListener('drop', scheduleHide)
-    dom.removeEventListener('dragleave', scheduleHide)
+    controller.abort()
+    if (frameId) {
+      cancelAnimationFrame(frameId)
+    }
   }
 
   return { destroy }
