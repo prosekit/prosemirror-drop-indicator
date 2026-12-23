@@ -41,13 +41,13 @@ export function createTestView({
   plugins = [],
   nodeSelectionPos,
 }: CreateTestViewOptions = {}): TestView {
-  const paragraphs = paragraphTexts.map((text) =>
-    testSchema.node(
+  const paragraphs = paragraphTexts.map((text) => {
+    return testSchema.node(
       'paragraph',
       null,
       text ? [testSchema.text(text)] : undefined,
-    ),
-  )
+    )
+  })
   const doc = testSchema.node('doc', null, paragraphs)
 
   const positions: number[] = []
