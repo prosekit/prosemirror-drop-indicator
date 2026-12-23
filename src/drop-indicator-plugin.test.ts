@@ -121,6 +121,7 @@ describe('createDropIndicatorPlugin', () => {
 
     first.destroy()
     second.destroy()
+  })
 
   it('calls onHide at once when the pointer moves to a point without a target', () => {
     const onShow = vi.fn<ShowHandler>()
