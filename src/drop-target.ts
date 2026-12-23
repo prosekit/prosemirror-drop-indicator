@@ -12,7 +12,7 @@ type Line = readonly [x1: number, y1: number, x2: number, y2: number]
 /**
  * @internal
  */
-type DropTarget = readonly [pos: number, line: Line]
+export type DropTarget = readonly [pos: number, line: Line]
 
 function getTargetsByView(view: EditorView): DropTarget[] {
   type StackItem = [pos: number, node: ProseMirrorNode]
@@ -53,6 +53,9 @@ export type GetTarget = (
 ) => DropTarget | undefined
 
 /**
+ * Targets are cached: while the layout is unchanged, the returned function
+ * gives the same object for the same target.
+ *
  * @internal
  */
 export function buildGetTarget(
@@ -93,7 +96,7 @@ export function buildGetTarget(
     return prevTargets
   }
 
-  const getTarget: GetTarget = (point, event) => {
+  const findTarget: GetTarget = (point, event) => {
     if (!view.editable || view.isDestroyed) {
       return
     }
@@ -125,6 +128,27 @@ export function buildGetTarget(
     }
 
     return target
+  }
+
+  let prevPoint: Point | undefined
+  let prevPointTargets: DropTarget[] | undefined
+  let prevTarget: DropTarget | undefined
+
+  const getTarget: GetTarget = (point, event) => {
+    const targets = getTargets()
+    if (
+      targets === prevPointTargets &&
+      prevPoint &&
+      prevPoint[0] === point[0] &&
+      prevPoint[1] === point[1]
+    ) {
+      return prevTarget
+    }
+
+    prevPoint = point
+    prevPointTargets = targets
+    prevTarget = findTarget(point, event)
+    return prevTarget
   }
 
   return getTarget
