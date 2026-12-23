@@ -8,7 +8,7 @@ import {
 } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 
-import { buildGetTarget, type GetTarget } from './drop-target'
+import { buildGetTarget, type DropTarget, type GetTarget } from './drop-target'
 import type { DragEventHandler, ShowHandler } from './types'
 
 /**
@@ -128,59 +128,40 @@ function createDropIndicatorView(
   const controller = new AbortController()
   const { signal } = controller
   let hideId: ReturnType<typeof setTimeout> | undefined
-  let prevX: number | undefined
-  let prevY: number | undefined
-  let scrolled: boolean = false
-  let hasDragOverEvent: boolean = false
+  let prevTarget: DropTarget | undefined
+
+  const hide = () => {
+    prevTarget = undefined
+    options.onHide?.()
+  }
 
   const scheduleHide = () => {
-    if (hideId) {
-      clearTimeout(hideId)
-    }
-
-    hasDragOverEvent = false
-    hideId = setTimeout(() => {
-      if (hasDragOverEvent) return
-      options.onHide?.()
-    }, 30)
+    clearTimeout(hideId)
+    hideId = setTimeout(hide, 30)
   }
 
   const handleDragOver = (event: DragEvent): void => {
-    hasDragOverEvent = true
+    clearTimeout(hideId)
 
-    const { clientX, clientY } = event
-    if (!scrolled && prevX === clientX && prevY === clientY) {
+    const target = getTarget([event.clientX, event.clientY], event)
+    if (target === prevTarget) {
       return
     }
-    scrolled = false
-    prevX = clientX
-    prevY = clientY
-
-    const target = getTarget([clientX, clientY], event)
-
     if (!target) {
-      options.onHide?.()
+      hide()
       return
-    } else {
-      const [pos, [x1, y1, x2, y2]] = target
-      const line = { p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 } }
-      options.onShow?.({ view, pos, line })
     }
-  }
 
-  const handleScroll = (): void => {
-    scrolled = true
+    prevTarget = target
+    const [pos, [x1, y1, x2, y2]] = target
+    const line = { p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 } }
+    options.onShow?.({ view, pos, line })
   }
 
   dom.addEventListener('dragover', handleDragOver, { signal })
   dom.addEventListener('dragend', scheduleHide, { signal })
   dom.addEventListener('drop', scheduleHide, { signal })
   dom.addEventListener('dragleave', scheduleHide, { signal })
-  dom.ownerDocument.addEventListener('scroll', handleScroll, {
-    capture: true,
-    passive: true,
-    signal,
-  })
 
   const destroy = () => {
     controller.abort()

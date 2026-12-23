@@ -56,7 +56,7 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
-  it('updates the line on the next dragover after a scroll', () => {
+  it('updates the line on the next dragover after the layout changes', () => {
     const onShow = vi.fn<ShowHandler>()
     const plugin = createDropIndicatorPlugin({ onShow })
     const { view, destroy } = createTestView({ plugins: [plugin] })
@@ -74,7 +74,6 @@ describe('createDropIndicatorPlugin', () => {
     expect(onShow).toHaveBeenCalledTimes(1)
 
     view.dom.style.marginTop = '2px'
-    document.dispatchEvent(new Event('scroll'))
     dragOver()
 
     expect(onShow).toHaveBeenCalledTimes(2)
@@ -86,6 +85,41 @@ describe('createDropIndicatorPlugin', () => {
     expect(onShow).toHaveBeenCalledTimes(2)
 
     destroy()
+  })
+
+  it('updates the position on the next dragover after a scroll inside a shadow root', () => {
+    const onShow = vi.fn<ShowHandler>()
+    const plugin = createDropIndicatorPlugin({ onShow })
+    const { view, destroy } = createTestView({
+      plugins: [plugin],
+      paragraphTexts: ['1', '2', '3', '4', '5', '6'],
+    })
+
+    const host = document.createElement('div')
+    host.style.cssText = 'position: fixed; top: 0; left: 0; width: 320px'
+    document.body.append(host)
+    const scroller = document.createElement('div')
+    scroller.style.cssText = 'height: 60px; overflow: auto'
+    host.attachShadow({ mode: 'open' }).append(scroller)
+    scroller.append(view.dom)
+
+    const dragOver = () => {
+      return view.dom.dispatchEvent(
+        new DragEvent('dragover', {
+          clientX: dragPoint.x,
+          clientY: dragPoint.y,
+        }),
+      )
+    }
+
+    dragOver()
+    scroller.scrollTop = 80
+    dragOver()
+
+    expect(onShow.mock.calls.map(([{ pos }]) => pos)).toEqual([0, 6])
+
+    destroy()
+    host.remove()
   })
 
   it('calls onHide at once when the pointer moves to a point without a target', () => {
