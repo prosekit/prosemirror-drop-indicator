@@ -47,9 +47,9 @@
   },
   "dependencies": {
     "@ocavue/utils": "^1.14.0",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.4"
+    "prosemirror-view": "^1.45.0"
   },
   "devDependencies": {
     "@ocavue/eslint-config": "^4.27.1",
