@@ -125,9 +125,12 @@ function createDropIndicatorView(
   options: DropIndicatorPluginOptions,
 ): PluginView {
   const dom = view.dom
+  const controller = new AbortController()
+  const { signal } = controller
   let hideId: ReturnType<typeof setTimeout> | undefined
   let prevX: number | undefined
   let prevY: number | undefined
+  let scrolled: boolean = false
   let hasDragOverEvent: boolean = false
 
   const scheduleHide = () => {
@@ -146,9 +149,10 @@ function createDropIndicatorView(
     hasDragOverEvent = true
 
     const { clientX, clientY } = event
-    if (prevX === clientX && prevY === clientY) {
+    if (!scrolled && prevX === clientX && prevY === clientY) {
       return
     }
+    scrolled = false
     prevX = clientX
     prevY = clientY
 
@@ -164,16 +168,22 @@ function createDropIndicatorView(
     }
   }
 
-  dom.addEventListener('dragover', handleDragOver)
-  dom.addEventListener('dragend', scheduleHide)
-  dom.addEventListener('drop', scheduleHide)
-  dom.addEventListener('dragleave', scheduleHide)
+  const handleScroll = (): void => {
+    scrolled = true
+  }
+
+  dom.addEventListener('dragover', handleDragOver, { signal })
+  dom.addEventListener('dragend', scheduleHide, { signal })
+  dom.addEventListener('drop', scheduleHide, { signal })
+  dom.addEventListener('dragleave', scheduleHide, { signal })
+  dom.ownerDocument.addEventListener('scroll', handleScroll, {
+    capture: true,
+    passive: true,
+    signal,
+  })
 
   const destroy = () => {
-    dom.removeEventListener('dragover', handleDragOver)
-    dom.removeEventListener('dragend', scheduleHide)
-    dom.removeEventListener('drop', scheduleHide)
-    dom.removeEventListener('dragleave', scheduleHide)
+    controller.abort()
   }
 
   return { destroy }

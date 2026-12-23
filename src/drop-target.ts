@@ -62,9 +62,12 @@ export function buildGetTarget(
   let prevTargets: DropTarget[] = []
   let prevDoc: ProseMirrorNode | undefined
   let prevRect: DOMRect | undefined
+  let prevScrollLeft: number | undefined
+  let prevScrollTop: number | undefined
 
   const getTargets = (): DropTarget[] => {
     const rect = view.dom.getBoundingClientRect()
+    const { scrollLeft, scrollTop } = view.dom
     const doc = view.state.doc
 
     if (
@@ -75,18 +78,22 @@ export function buildGetTarget(
       rect.height === prevRect.height &&
       rect.x === prevRect.x &&
       rect.y === prevRect.y &&
+      scrollLeft === prevScrollLeft &&
+      scrollTop === prevScrollTop &&
       prevDoc.eq(doc)
     ) {
       return prevTargets
     }
 
     prevRect = rect
+    prevScrollLeft = scrollLeft
+    prevScrollTop = scrollTop
     prevDoc = doc
     prevTargets = getTargetsByView(view)
     return prevTargets
   }
 
-  const getTargetImpl: GetTarget = (point, event) => {
+  const getTarget: GetTarget = (point, event) => {
     if (!view.editable || view.isDestroyed) {
       return
     }
@@ -120,24 +127,7 @@ export function buildGetTarget(
     return target
   }
 
-  let prevPoint: Point | undefined
-  let prevTarget: DropTarget | undefined
-
-  const getTargetCached: GetTarget = (point, event) => {
-    if (prevPoint && pointEqual(prevPoint, point)) {
-      return prevTarget
-    }
-
-    prevPoint = point
-    prevTarget = getTargetImpl(point, event)
-    return prevTarget
-  }
-
-  return getTargetCached
-}
-
-function pointEqual(a: Point, b: Point) {
-  return a[0] === b[0] && a[1] === b[1]
+  return getTarget
 }
 
 function pointPointDistance(a: Point, b: Point) {

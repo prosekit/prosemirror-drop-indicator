@@ -56,6 +56,38 @@ describe('createDropIndicatorPlugin', () => {
     destroy()
   })
 
+  it('updates the line on the next dragover after a scroll', () => {
+    const onShow = vi.fn<ShowHandler>()
+    const plugin = createDropIndicatorPlugin({ onShow })
+    const { view, destroy } = createTestView({ plugins: [plugin] })
+
+    const dragOver = () => {
+      return view.dom.dispatchEvent(
+        new DragEvent('dragover', {
+          clientX: dragPoint.x,
+          clientY: dragPoint.y,
+        }),
+      )
+    }
+
+    dragOver()
+    expect(onShow).toHaveBeenCalledTimes(1)
+
+    view.dom.style.marginTop = '2px'
+    document.dispatchEvent(new Event('scroll'))
+    dragOver()
+
+    expect(onShow).toHaveBeenCalledTimes(2)
+    const [, [{ line }]] = onShow.mock.calls
+    expect(line.p1).toMatchObject({ x: 0, y: 2 })
+    expect(line.p2).toMatchObject({ x: 320, y: 2 })
+
+    dragOver()
+    expect(onShow).toHaveBeenCalledTimes(2)
+
+    destroy()
+  })
+
   it('delays and triggers onHide after dragleave', () => {
     vi.useFakeTimers()
     const onHide = vi.fn<VoidFunction>()
