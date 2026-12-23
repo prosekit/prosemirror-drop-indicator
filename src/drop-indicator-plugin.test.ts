@@ -40,13 +40,14 @@ describe('createDropIndicatorPlugin', () => {
     const plugin = createDropIndicatorPlugin({ onShow })
     const { view, destroy } = createTestView({ plugins: [plugin] })
 
-    const dragOver = () =>
-      view.dom.dispatchEvent(
+    const dragOver = () => {
+      return view.dom.dispatchEvent(
         new DragEvent('dragover', {
           clientX: dragPoint.x,
           clientY: dragPoint.y,
         }),
       )
+    }
 
     dragOver()
     dragOver()
