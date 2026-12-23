@@ -102,4 +102,17 @@ describe('createDropIndicatorPlugin', () => {
 
     destroy()
   })
+
+  it('does not call onHide after the view is destroyed', () => {
+    vi.useFakeTimers()
+    const onHide = vi.fn<VoidFunction>()
+    const plugin = createDropIndicatorPlugin({ onHide })
+    const { view, destroy } = createTestView({ plugins: [plugin] })
+
+    view.dom.dispatchEvent(new DragEvent('dragleave'))
+    destroy()
+
+    vi.advanceTimersByTime(31)
+    expect(onHide).not.toHaveBeenCalled()
+  })
 })
