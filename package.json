@@ -55,13 +55,13 @@
     "@ocavue/eslint-config": "^4.27.1",
     "@ocavue/tsconfig": "^0.7.1",
     "@types/node": "^22.0.0",
-    "@vitest/browser-playwright": "^4.1.8",
+    "@vitest/browser-playwright": "^4.1.12",
     "eslint": "^10.17.0",
-    "playwright": "^1.60.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.8.3",
     "tsdown": "^0.22.14",
     "typescript": "^6.0.3",
     "vite": "^8.0.16",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.12"
   }
 }
