@@ -115,9 +115,8 @@ describe('createDropIndicatorPlugin', () => {
     })
 
     expect(handled).toBe(true)
-    expect(first.view.state.doc.textBetween(0, 20, '|')).toBe(
-      'one|two|three|new',
-    )
+    const doc = first.view.state.doc
+    expect(doc.textBetween(0, doc.content.size, '|')).toBe('one|two|three|new')
     expect(second.view.state.doc.textContent).toBe('other')
 
     first.destroy()
