@@ -146,7 +146,7 @@ function createDropIndicatorView(
     clearTimeout(hideId)
 
     const target = getTarget([event.clientX, event.clientY], event)
-    if (isSameTarget(target, prevTarget)) {
+    if (target === prevTarget) {
       return
     }
     if (!target) {
@@ -171,15 +171,4 @@ function createDropIndicatorView(
   }
 
   return { destroy }
-}
-
-function isSameTarget(
-  a: DropTarget | undefined,
-  b: DropTarget | undefined,
-): boolean {
-  if (!a || !b) return a === b
-
-  const [posA, lineA] = a
-  const [posB, lineB] = b
-  return posA === posB && lineA.every((value, i) => value === lineB[i])
 }
