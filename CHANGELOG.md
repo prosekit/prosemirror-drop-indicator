@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5](https://github.com/prosekit/prosemirror-drop-indicator/compare/v0.1.4...v0.1.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* clear the hide timer when the view is destroyed ([#30](https://github.com/prosekit/prosemirror-drop-indicator/issues/30)) ([314c1c1](https://github.com/prosekit/prosemirror-drop-indicator/commit/314c1c11f1b140b03732c9e68e5c831641c48206))
+* update the drop target when the page scrolls ([#27](https://github.com/prosekit/prosemirror-drop-indicator/issues/27)) ([b09ee1d](https://github.com/prosekit/prosemirror-drop-indicator/commit/b09ee1d1f592efd8de43a4584aa4d7e9f9ad076a))
+
 ## [0.1.4](https://github.com/prosekit/prosemirror-drop-indicator/compare/v0.1.3...v0.1.4) (2026-06-09)
 
 
