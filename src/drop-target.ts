@@ -45,6 +45,8 @@ function getTargetsByView(view: EditorView): DropTarget[] {
 }
 
 /**
+ * Returns the same object for the same target until the layout changes.
+ *
  * @internal
  */
 export type GetTarget = (
